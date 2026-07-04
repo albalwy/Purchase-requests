@@ -1,0 +1,62 @@
+<%- include('partials/head', { title: 'الإعدادات' }) %>
+<h1>الإعدادات</h1>
+<% if (saved) { %><div class="alert ok">تم حفظ الإعدادات.</div><% } %>
+<% if (testResult) { %><div class="alert <%= testResult.ok ? 'ok' : 'err' %>"><%= testResult.message %></div><% } %>
+
+<form method="post" action="/settings">
+  <div class="card">
+    <h2 style="margin-top:0">إعدادات عامة</h2>
+    <div class="form-grid">
+      <div><label>اسم الشركة</label><input name="company_name" value="<%= s.company_name %>"></div>
+      <div><label>نسبة ضريبة القيمة المضافة %</label><input name="vat_rate" type="number" step="any" value="<%= s.vat_rate %>"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">الحدود المالية (بالريال السعودي)</h2>
+    <p class="muted">القيمة صفر = الحد غير مفعّل بعد (حتى تُعتمد السياسة المالية).</p>
+    <div class="form-grid">
+      <div><label>حد العهدة النثرية (ما دونه يُشترى نقداً من عهدة الموقع)</label><input name="petty_limit" type="number" step="any" value="<%= s.petty_limit %>"></div>
+      <div><label>حد طلب 3 عروض أسعار (ما فوقه يتطلب مقارنة عروض)</label><input name="quotes_limit" type="number" step="any" value="<%= s.quotes_limit %>"></div>
+      <div><label>الحد الأعلى (ما فوقه يصعد للمدير العام ولو كان ضمن الخطة)</label><input name="max_limit" type="number" step="any" value="<%= s.max_limit %>"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">ربط النظام المحاسبي (MS SQL Server)</h2>
+    <p class="muted">اتصال قراءة فقط بقاعدة بيانات نظام المحاسبة/المشتريات لجلب كروت الأصناف والأرصدة. حدد الجداول والأعمدة بنفسك — لا يقرأ النظام إلا ما تعرّفه هنا.</p>
+    <div class="form-grid">
+      <div><label>عنوان الخادم</label><input name="erp_server" value="<%= s.erp_server %>" placeholder="مثال: 192.168.1.10"></div>
+      <div><label>المنفذ</label><input name="erp_port" value="<%= s.erp_port %>"></div>
+      <div><label>اسم قاعدة البيانات</label><input name="erp_database" value="<%= s.erp_database %>"></div>
+      <div><label>اسم المستخدم</label><input name="erp_user" value="<%= s.erp_user %>"></div>
+      <div><label>كلمة المرور (تُترك فارغة للإبقاء عليها)</label><input name="erp_password" type="password" value=""></div>
+      <div><label>&nbsp;</label><label style="display:flex;gap:6px;align-items:center;color:var(--text)"><input type="checkbox" name="erp_encrypt" style="width:auto" <%= s.erp_encrypt === '1' ? 'checked' : '' %>> تشفير الاتصال (Encrypt)</label></div>
+    </div>
+
+    <h2>جدول كروت الأصناف</h2>
+    <div class="form-grid">
+      <div><label>اسم الجدول أو الاستعلام (View)</label><input name="erp_items_table" value="<%= s.erp_items_table %>" placeholder="مثال: dbo.Items"></div>
+      <div><label>عمود كود الصنف</label><input name="erp_items_code_col" value="<%= s.erp_items_code_col %>" placeholder="مثال: ItemCode"></div>
+      <div><label>عمود اسم الصنف</label><input name="erp_items_name_col" value="<%= s.erp_items_name_col %>" placeholder="مثال: ItemName"></div>
+      <div><label>عمود الوحدة (اختياري)</label><input name="erp_items_unit_col" value="<%= s.erp_items_unit_col %>"></div>
+    </div>
+
+    <h2>جدول أرصدة المخزون (اختياري)</h2>
+    <div class="form-grid">
+      <div><label>اسم الجدول أو الاستعلام</label><input name="erp_stock_table" value="<%= s.erp_stock_table %>"></div>
+      <div><label>عمود كود الصنف</label><input name="erp_stock_item_col" value="<%= s.erp_stock_item_col %>"></div>
+      <div><label>عمود الكمية</label><input name="erp_stock_qty_col" value="<%= s.erp_stock_qty_col %>"></div>
+      <div><label>عمود المستودع (اختياري)</label><input name="erp_stock_wh_col" value="<%= s.erp_stock_wh_col %>"></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn">حفظ الإعدادات</button>
+  </div>
+</form>
+<form method="post" action="/settings/test-erp" style="margin-top:8px">
+  <button class="btn outline">اختبار الاتصال بالنظام المحاسبي</button>
+  <span class="muted">(احفظ الإعدادات أولاً ثم اختبر)</span>
+</form>
+<%- include('partials/foot') %>

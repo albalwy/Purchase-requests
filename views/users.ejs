@@ -1,0 +1,46 @@
+<%- include('partials/head', { title: 'المستخدمون' }) %>
+<h1>المستخدمون</h1>
+
+<div class="card">
+  <h2 style="margin-top:0"><%= edit ? 'تعديل مستخدم: ' + edit.full_name : 'إضافة مستخدم جديد' %></h2>
+  <form method="post" action="/users">
+    <% if (edit) { %><input type="hidden" name="id" value="<%= edit.id %>"><% } %>
+    <div class="form-grid">
+      <div><label>اسم المستخدم (للدخول)</label><input name="username" value="<%= edit ? edit.username : '' %>" required></div>
+      <div><label>الاسم الكامل</label><input name="full_name" value="<%= edit ? edit.full_name : '' %>" required></div>
+      <div><label>الدور</label>
+        <select name="role">
+          <% for (const [k, v] of Object.entries(ROLES)) { %>
+            <option value="<%= k %>" <%= edit && edit.role === k ? 'selected' : '' %>><%= v %></option>
+          <% } %>
+        </select>
+      </div>
+      <div><label>كلمة المرور <%= edit ? '(اتركها فارغة للإبقاء عليها)' : '' %></label><input name="password" type="password" <%= edit ? '' : 'required' %>></div>
+      <div><label>المشاريع المسموح بها (لأمين المستودع والمشرف — فارغ = الكل)</label>
+        <select name="project_ids" multiple size="4">
+          <% for (const p of projects) { %>
+            <option value="<%= p.id %>" <%= edit && byUser[edit.id] && byUser[edit.id].includes(p.id) ? 'selected' : '' %>><%= p.name %></option>
+          <% } %>
+        </select>
+      </div>
+      <div><label>&nbsp;</label><label style="display:flex;gap:6px;align-items:center;color:var(--text)"><input type="checkbox" name="active" style="width:auto" <%= !edit || edit.active ? 'checked' : '' %>> فعّال</label></div>
+    </div>
+    <button class="btn"><%= edit ? 'حفظ التعديلات' : 'إضافة' %></button>
+    <% if (edit) { %><a class="btn gray" href="/users">إلغاء التعديل</a><% } %>
+  </form>
+</div>
+
+<div class="table-wrap"><table>
+  <tr><th>اسم المستخدم</th><th>الاسم الكامل</th><th>الدور</th><th>المشاريع</th><th>الحالة</th><th></th></tr>
+  <% for (const u of users) { %>
+  <tr>
+    <td><%= u.username %></td>
+    <td><%= u.full_name %></td>
+    <td><%= ROLES[u.role] || u.role %></td>
+    <td class="muted"><%= (byUser[u.id] || []).map(pid => (projects.find(p => p.id === pid) || {}).name).filter(Boolean).join('، ') || 'الكل' %></td>
+    <td><span class="badge <%= u.active ? 'green' : 'gray' %>"><%= u.active ? 'فعّال' : 'موقوف' %></span></td>
+    <td><a class="btn sm outline" href="/users?edit=<%= u.id %>">تعديل</a></td>
+  </tr>
+  <% } %>
+</table></div>
+<%- include('partials/foot') %>

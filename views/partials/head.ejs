@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= typeof title !== 'undefined' ? title + ' — ' : '' %><%= companyName %></title>
+<link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+<% if (user) { %>
+<header class="topbar">
+  <div class="brand"><%= companyName %></div>
+  <nav>
+    <a href="/" class="<%= currentPath === '/' ? 'on' : '' %>">الرئيسية</a>
+    <a href="/requests" class="<%= currentPath.startsWith('/requests') ? 'on' : '' %>">طلبات الشراء</a>
+    <a href="/plans" class="<%= currentPath.startsWith('/plans') ? 'on' : '' %>">الخطط الشهرية</a>
+    <a href="/orders" class="<%= currentPath.startsWith('/orders') ? 'on' : '' %>">أوامر الشراء</a>
+    <% if (['gm','admin','projects_manager','procurement'].includes(user.role)) { %>
+      <a href="/projects" class="<%= currentPath.startsWith('/projects') ? 'on' : '' %>">المشاريع</a>
+      <a href="/costcodes" class="<%= currentPath.startsWith('/costcodes') ? 'on' : '' %>">بنود التكلفة</a>
+    <% } %>
+    <% if (['gm','admin','procurement'].includes(user.role)) { %>
+      <a href="/vendors" class="<%= currentPath.startsWith('/vendors') ? 'on' : '' %>">الموردون</a>
+    <% } %>
+    <% if (['gm','admin'].includes(user.role)) { %>
+      <a href="/users" class="<%= currentPath.startsWith('/users') ? 'on' : '' %>">المستخدمون</a>
+      <a href="/settings" class="<%= currentPath.startsWith('/settings') ? 'on' : '' %>">الإعدادات</a>
+    <% } %>
+  </nav>
+  <div class="userbox">
+    <span><%= user.full_name %> <small>(<%= roleName %>)</small></span>
+    <form method="post" action="/logout"><button class="btn sm ghost">خروج</button></form>
+  </div>
+</header>
+<% } %>
+<main class="container">

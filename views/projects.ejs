@@ -1,0 +1,36 @@
+<%- include('partials/head', { title: 'المشاريع' }) %>
+<h1>المشاريع</h1>
+
+<% if (canEdit) { %>
+<div class="card">
+  <h2 style="margin-top:0"><%= edit ? 'تعديل مشروع: ' + edit.name : 'إضافة مشروع جديد' %></h2>
+  <form method="post" action="/projects" class="inline-form">
+    <% if (edit) { %><input type="hidden" name="id" value="<%= edit.id %>"><% } %>
+    <div><label>كود المشروع (قابل للتعديل)</label><input name="code" value="<%= edit ? edit.code : '' %>" required></div>
+    <div style="flex:2"><label>اسم المشروع</label><input name="name" value="<%= edit ? edit.name : '' %>" required></div>
+    <% if (edit) { %>
+    <div><label>الحالة</label>
+      <select name="status">
+        <option value="active" <%= edit.status === 'active' ? 'selected' : '' %>>نشط</option>
+        <option value="closed" <%= edit.status === 'closed' ? 'selected' : '' %>>مغلق</option>
+      </select>
+    </div>
+    <% } %>
+    <div style="flex:0"><button class="btn"><%= edit ? 'حفظ' : 'إضافة' %></button></div>
+    <% if (edit) { %><div style="flex:0"><a class="btn gray" href="/projects">إلغاء</a></div><% } %>
+  </form>
+</div>
+<% } %>
+
+<div class="table-wrap"><table>
+  <tr><th>الكود</th><th>الاسم</th><th>الحالة</th><% if (canEdit) { %><th></th><% } %></tr>
+  <% for (const p of projects) { %>
+  <tr>
+    <td><b><%= p.code %></b></td>
+    <td><%= p.name %></td>
+    <td><span class="badge <%= p.status === 'active' ? 'green' : 'gray' %>"><%= p.status === 'active' ? 'نشط' : 'مغلق' %></span></td>
+    <% if (canEdit) { %><td><a class="btn sm outline" href="/projects?edit=<%= p.id %>">تعديل</a></td><% } %>
+  </tr>
+  <% } %>
+</table></div>
+<%- include('partials/foot') %>

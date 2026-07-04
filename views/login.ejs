@@ -1,0 +1,13 @@
+<%- include('partials/head', { title: 'تسجيل الدخول' }) %>
+<div class="login-wrap">
+  <div class="logo"><%= companyName %><br><small class="muted">نظام إدارة طلبات المشتريات</small></div>
+  <div class="card">
+    <% if (error) { %><div class="alert err"><%= error %></div><% } %>
+    <form method="post" action="/login">
+      <div class="form-row"><label>اسم المستخدم</label><input name="username" required autofocus></div>
+      <div class="form-row"><label>كلمة المرور</label><input name="password" type="password" required></div>
+      <button class="btn" style="width:100%">دخول</button>
+    </form>
+  </div>
+</div>
+<%- include('partials/foot') %>

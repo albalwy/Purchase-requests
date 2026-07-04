@@ -1,0 +1,66 @@
+<%- include('partials/head', { title: 'طلب شراء جديد' }) %>
+<h1>طلب شراء جديد</h1>
+
+<form method="post" action="/requests">
+  <div class="card">
+    <div class="form-grid">
+      <div><label>المشروع</label>
+        <select name="project_id" required>
+          <% for (const p of projects) { %><option value="<%= p.id %>"><%= p.name %> (<%= p.code %>)</option><% } %>
+        </select>
+      </div>
+      <div><label>تاريخ الحاجة</label><input type="date" name="need_date"></div>
+      <div><label>ملاحظات</label><input name="notes"></div>
+    </div>
+    <% if (limits.petty > 0) { %>
+      <div class="alert info">ما كان إجماليه ≤ <%= limits.petty %> ر.س يمكن شراؤه نقداً من عهدة الموقع دون طلب.</div>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">بنود الطلب</h2>
+    <div class="table-wrap"><table id="lines" class="lines-table">
+      <thead><tr><th>كود الصنف</th><th style="min-width:200px">اسم الصنف</th><th>الوحدة</th><th>الكمية</th><th style="min-width:220px">بند التكلفة</th><th>القيمة التقديرية</th><th></th></tr></thead>
+      <tbody>
+        <tr class="line-row">
+          <td style="white-space:nowrap">
+            <input name="item_code" style="width:90px;display:inline-block">
+            <% if (erpConfigured) { %><button class="btn sm outline" data-item-search type="button">بحث</button><% } %>
+          </td>
+          <td><input name="item_name" required></td>
+          <td><input name="unit" style="width:80px"></td>
+          <td><input name="qty" type="number" step="any" min="0" style="width:90px"></td>
+          <td>
+            <select name="cost_code_id" required>
+              <% for (const c of costCodes) { %><option value="<%= c.id %>"><%= c.label %></option><% } %>
+            </select>
+          </td>
+          <td><input name="est_value" type="number" step="any" min="0" style="width:110px"></td>
+          <td><button class="btn sm danger" data-del-line type="button">×</button></td>
+        </tr>
+      </tbody>
+    </table></div>
+    <div class="actions">
+      <button class="btn outline" data-add-line="#lines" type="button">+ إضافة بند</button>
+    </div>
+    <div class="totals">الإجمالي التقديري: <b><span id="grand-total">0.00</span> ر.س</b></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn">إرسال الطلب للاعتماد</button>
+    <a class="btn gray" href="/requests">إلغاء</a>
+  </div>
+</form>
+
+<div class="modal-bg" id="item-modal">
+  <div class="modal">
+    <h3>البحث في كروت الأصناف (النظام المحاسبي)</h3>
+    <div class="form-row"><input id="item-q" placeholder="اكتب كود الصنف أو اسمه…"></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>الكود</th><th>الاسم</th><th></th></tr></thead>
+      <tbody id="item-results"></tbody>
+    </table></div>
+    <div class="actions"><button class="btn gray" data-close-modal type="button">إغلاق</button></div>
+  </div>
+</div>
+<%- include('partials/foot') %>

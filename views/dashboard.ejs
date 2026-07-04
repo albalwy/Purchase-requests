@@ -1,0 +1,55 @@
+<%- include('partials/head', { title: 'الرئيسية' }) %>
+<h1>لوحة المتابعة</h1>
+
+<div class="grid cols-3">
+  <div class="card stat"><div class="num"><%= counts.pending_pm %></div><div class="lbl">بانتظار مدير المشاريع</div></div>
+  <div class="card stat"><div class="num"><%= counts.pending_gm %></div><div class="lbl">بانتظار المدير العام</div></div>
+  <div class="card stat"><div class="num"><%= counts.approved %></div><div class="lbl">معتمدة بانتظار الشراء</div></div>
+  <div class="card stat"><div class="num"><%= counts.po_issued %></div><div class="lbl">صدرت أوامر شراؤها</div></div>
+</div>
+
+<% if (awaiting.length) { %>
+<h2>بانتظار اعتمادك (<%= awaiting.length %>)</h2>
+<div class="table-wrap"><table>
+  <tr><th>المستند</th><th>الرقم</th><th>المشروع</th><th></th></tr>
+  <% for (const a of awaiting) { %>
+  <tr>
+    <td><%= a.kind === 'plan' ? 'خطة شهرية' : 'طلب شراء' %></td>
+    <td><%= a.number %></td>
+    <td><%= a.project_name %></td>
+    <td><a class="btn sm outline" href="<%= a.kind === 'plan' ? '/plans/' + a.id : '/requests/' + a.id %>">عرض واعتماد</a></td>
+  </tr>
+  <% } %>
+</table></div>
+<% } %>
+
+<h2>خطط الشهر الحالي (<%= currentMonth %>)</h2>
+<% if (!plans.length) { %><div class="alert info">لا توجد خطط شهرية لهذا الشهر بعد — الطلبات بدون خطة معتمدة تصعد للمدير العام.</div>
+<% } else { %>
+<div class="table-wrap"><table>
+  <tr><th>المشروع</th><th>الحالة</th><th></th></tr>
+  <% for (const p of plans) { %>
+  <tr>
+    <td><%= p.project_name %></td>
+    <td><span class="badge <%= PLAN_STATUS[p.status].cls %>"><%= PLAN_STATUS[p.status].label %></span></td>
+    <td><a class="btn sm outline" href="/plans/<%= p.id %>">عرض</a></td>
+  </tr>
+  <% } %>
+</table></div>
+<% } %>
+
+<h2>أحدث الطلبات</h2>
+<div class="table-wrap"><table>
+  <tr><th>الرقم</th><th>المشروع</th><th>مقدم الطلب</th><th>القيمة التقديرية</th><th>الحالة</th><th></th></tr>
+  <% for (const r of recent) { %>
+  <tr>
+    <td><%= r.number %></td>
+    <td><%= r.project_name %></td>
+    <td><%= r.creator %></td>
+    <td><%= fmtMoney(r.total) %> ر.س</td>
+    <td><span class="badge <%= PR_STATUS[r.status].cls %>"><%= PR_STATUS[r.status].label %></span></td>
+    <td><a class="btn sm outline" href="/requests/<%= r.id %>">عرض</a></td>
+  </tr>
+  <% } %>
+</table></div>
+<%- include('partials/foot') %>

@@ -1,0 +1,23 @@
+<%- include('partials/head', { title: 'الخطط الشهرية' }) %>
+<div class="page-head">
+  <h1>الخطط الشهرية للاحتياج</h1>
+  <% if (['supervisor','projects_manager','admin'].includes(user.role)) { %>
+    <a class="btn" href="/plans/new">+ خطة شهرية جديدة</a>
+  <% } %>
+</div>
+<div class="alert info">الخطة المعتمدة تصبح مظلة تفويض: أي طلب شراء ضمن بنودها وسقفها يكفيه اعتماد مدير المشاريع دون الرجوع للمدير العام.</div>
+
+<div class="table-wrap"><table>
+  <tr><th>المشروع</th><th>الشهر</th><th>الإجمالي التقديري</th><th>الحالة</th><th></th></tr>
+  <% for (const p of rows) { %>
+  <tr>
+    <td><%= p.project_name %></td>
+    <td><%= p.month %></td>
+    <td><%= fmtMoney(p.total) %> ر.س</td>
+    <td><span class="badge <%= PLAN_STATUS[p.status].cls %>"><%= PLAN_STATUS[p.status].label %></span></td>
+    <td><a class="btn sm outline" href="/plans/<%= p.id %>">عرض</a></td>
+  </tr>
+  <% } %>
+  <% if (!rows.length) { %><tr><td colspan="5" class="muted">لا توجد خطط بعد.</td></tr><% } %>
+</table></div>
+<%- include('partials/foot') %>

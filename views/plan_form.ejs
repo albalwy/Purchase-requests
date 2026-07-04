@@ -1,0 +1,45 @@
+<%- include('partials/head', { title: 'خطة شهرية جديدة' }) %>
+<h1>خطة احتياج شهرية جديدة</h1>
+
+<form method="post" action="/plans">
+  <div class="card">
+    <div class="form-grid">
+      <div><label>المشروع</label>
+        <select name="project_id" required>
+          <% for (const p of projects) { %><option value="<%= p.id %>"><%= p.name %> (<%= p.code %>)</option><% } %>
+        </select>
+      </div>
+      <div><label>الشهر</label><input type="month" name="month" value="<%= currentMonth %>" required></div>
+      <div><label>ملاحظات</label><input name="notes"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">بنود الخطة</h2>
+    <div class="table-wrap"><table id="lines" class="lines-table">
+      <thead><tr><th style="min-width:200px">الوصف / المادة</th><th>الوحدة</th><th>الكمية التقديرية</th><th style="min-width:220px">بند التكلفة</th><th>القيمة التقديرية</th><th></th></tr></thead>
+      <tbody>
+        <tr class="line-row">
+          <td><input name="description" required></td>
+          <td><input name="unit" style="width:80px"></td>
+          <td><input name="qty" type="number" step="any" min="0" style="width:100px"></td>
+          <td>
+            <select name="cost_code_id" required>
+              <% for (const c of costCodes) { %><option value="<%= c.id %>"><%= c.label %></option><% } %>
+            </select>
+          </td>
+          <td><input name="est_value" type="number" step="any" min="0" style="width:110px"></td>
+          <td><button class="btn sm danger" data-del-line type="button">×</button></td>
+        </tr>
+      </tbody>
+    </table></div>
+    <div class="actions"><button class="btn outline" data-add-line="#lines" type="button">+ إضافة بند</button></div>
+    <div class="totals">إجمالي الخطة (سقف التفويض): <b><span id="grand-total">0.00</span> ر.س</b></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn">إرسال للاعتماد</button>
+    <a class="btn gray" href="/plans">إلغاء</a>
+  </div>
+</form>
+<%- include('partials/foot') %>

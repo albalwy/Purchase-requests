@@ -1,0 +1,62 @@
+<%- include('partials/head', { title: 'طلب شراء ' + pr.number }) %>
+<div class="page-head">
+  <h1>طلب شراء <%= pr.number %></h1>
+  <span class="badge <%= PR_STATUS[pr.status].cls %>" style="font-size:14px"><%= PR_STATUS[pr.status].label %></span>
+</div>
+
+<div class="card">
+  <div class="meta-list">
+    <div class="item"><b>المشروع</b><%= pr.project_name %> (<%= pr.project_code %>)</div>
+    <div class="item"><b>مقدم الطلب</b><%= pr.creator %></div>
+    <div class="item"><b>تاريخ الطلب</b><%= pr.created_at.slice(0,10) %></div>
+    <div class="item"><b>تاريخ الحاجة</b><%= pr.need_date || '—' %></div>
+    <div class="item"><b>ضمن الخطة الشهرية</b><%= pr.within_plan ? 'نعم — يكفي اعتماد مدير المشاريع' : 'لا — يتطلب اعتماد المدير العام' %></div>
+    <% if (pr.notes) { %><div class="item"><b>ملاحظات</b><%= pr.notes %></div><% } %>
+  </div>
+  <% if (isPetty) { %><div class="alert info" style="margin-top:10px">قيمة الطلب ضمن حد العهدة النثرية — يمكن شراؤه نقداً من عهدة الموقع.</div><% } %>
+</div>
+
+<div class="card">
+  <div class="table-wrap"><table>
+    <tr><th>#</th><th>كود الصنف</th><th>الصنف</th><th>الوحدة</th><th>الكمية</th><th>بند التكلفة</th><th>القيمة التقديرية</th></tr>
+    <% lines.forEach((l, i) => { %>
+    <tr>
+      <td><%= i + 1 %></td>
+      <td><%= l.item_code || '—' %></td>
+      <td><%= l.item_name %></td>
+      <td><%= l.unit || '—' %></td>
+      <td><%= l.qty %></td>
+      <td><%= l.cc_code %> <%= l.cc_name %></td>
+      <td><%= fmtMoney(l.est_value) %> ر.س</td>
+    </tr>
+    <% }) %>
+  </table></div>
+  <div class="totals">الإجمالي التقديري: <b><%= fmtMoney(total) %> ر.س</b></div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0">سجل الاعتماد</h2>
+  <div class="meta-list">
+    <% if (pr.pm_approved_by) { %><div class="item"><b>مدير المشاريع</b>✔ <%= pr.pm_name %> — <%= pr.pm_approved_at.slice(0,10) %></div><% } %>
+    <% if (pr.gm_approved_by) { %><div class="item"><b>المدير العام</b>✔ <%= pr.gm_name %> — <%= pr.gm_approved_at.slice(0,10) %></div><% } %>
+    <% if (pr.status === 'rejected') { %><div class="item"><b>مرفوض من</b><%= pr.rejecter %> — <%= pr.reject_reason || 'بدون سبب' %></div><% } %>
+    <% if (!pr.pm_approved_by && !pr.gm_approved_by && pr.status !== 'rejected') { %><div class="item muted">لم يُعتمد بعد</div><% } %>
+  </div>
+</div>
+
+<% if (po) { %>
+  <div class="alert ok">صدر أمر الشراء <a href="/orders/<%= po.id %>"><b><%= po.number %></b></a> لهذا الطلب.</div>
+<% } %>
+
+<div class="actions">
+  <% if (canApprovePM || canApproveGM) { %>
+    <form method="post" action="/requests/<%= pr.id %>/approve"><button class="btn">اعتماد</button></form>
+    <form method="post" action="/requests/<%= pr.id %>/reject" onsubmit="return confirm('تأكيد الرفض؟')">
+      <input name="reason" placeholder="سبب الرفض" style="width:220px;display:inline-block">
+      <button class="btn danger">رفض</button>
+    </form>
+  <% } %>
+  <% if (canMakePO) { %><a class="btn" href="/orders/new/<%= pr.id %>">إصدار أمر شراء</a><% } %>
+  <a class="btn gray" href="/requests">عودة للقائمة</a>
+</div>
+<%- include('partials/foot') %>

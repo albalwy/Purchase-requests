@@ -1,0 +1,48 @@
+<%- include('partials/head', { title: 'دليل بنود التكلفة' }) %>
+<h1>دليل بنود التكلفة (4 مستويات)</h1>
+
+<% if (canEdit) { %>
+<div class="card">
+  <h2 style="margin-top:0"><%= edit ? 'تعديل بند: ' + edit.name : 'إضافة بند جديد' %></h2>
+  <form method="post" action="/costcodes" class="inline-form">
+    <% if (edit) { %><input type="hidden" name="id" value="<%= edit.id %>"><% } %>
+    <% if (!edit) { %>
+    <div style="flex:2"><label>يتبع البند (فارغ = بند رئيسي)</label>
+      <select name="parent_id">
+        <option value="">— بند رئيسي (مستوى 1) —</option>
+        <% for (const c of all.filter(c => c.level < 4)) { %>
+          <option value="<%= c.id %>">مستوى <%= c.level + 1 %> تحت: <%= costCodePath(c.id) %></option>
+        <% } %>
+      </select>
+    </div>
+    <% } %>
+    <div><label>الرمز</label><input name="code" value="<%= edit ? edit.code : '' %>" required style="max-width:110px"></div>
+    <div style="flex:2"><label>الاسم</label><input name="name" value="<%= edit ? edit.name : '' %>" required></div>
+    <div style="flex:0"><button class="btn"><%= edit ? 'حفظ' : 'إضافة' %></button></div>
+    <% if (edit) { %><div style="flex:0"><a class="btn gray" href="/costcodes">إلغاء</a></div><% } %>
+  </form>
+</div>
+<% } %>
+
+<div class="card">
+  <%
+  function renderNode(node) { %>
+    <li>
+      <span class="cc <%= node.active ? '' : 'off' %>">
+        <code><%= node.code %></code> <%= node.name %>
+        <% if (canEdit) { %>
+          <a class="btn sm outline" href="/costcodes?edit=<%= node.id %>">تعديل</a>
+          <form method="post" action="/costcodes/<%= node.id %>/toggle" style="display:inline"><button class="btn sm gray"><%= node.active ? 'إيقاف' : 'تفعيل' %></button></form>
+        <% } %>
+      </span>
+      <% const kids = byParent[node.id] || []; %>
+      <% if (kids.length) { %><ul class="tree lvl"><% kids.forEach(renderNode) %></ul><% } %>
+    </li>
+  <% } %>
+  <ul class="tree">
+    <% (byParent[0] || []).forEach(renderNode) %>
+  </ul>
+  <% if (!(byParent[0] || []).length) { %><p class="muted">الدليل فارغ — أضف البنود الرئيسية أولاً.</p><% } %>
+</div>
+<p class="muted">البنود التي لا أبناء لها (آخر مستوى في كل فرع) هي وحدها التي تظهر للاختيار على الطلبات والخطط. عند استلام دليل الشركة الكامل يُدخل من هذه الشاشة أو يُستورد دفعة واحدة.</p>
+<%- include('partials/foot') %>

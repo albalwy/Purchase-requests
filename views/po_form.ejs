@@ -1,0 +1,53 @@
+<%- include('partials/head', { title: 'إصدار أمر شراء' }) %>
+<h1>إصدار أمر شراء — عن الطلب <%= pr.number %></h1>
+
+<form method="post" action="/orders">
+  <input type="hidden" name="pr_id" value="<%= pr.id %>">
+  <div class="card">
+    <div class="form-grid">
+      <div><label>المشروع</label><input value="<%= pr.project_name %> (<%= pr.project_code %>)" disabled></div>
+      <div><label>المورد</label>
+        <select name="vendor_id" required>
+          <option value="">— اختر المورد —</option>
+          <% for (const v of vendors) { %><option value="<%= v.id %>"><%= v.name %></option><% } %>
+        </select>
+      </div>
+      <div><label>شروط السداد</label><input name="payment_terms" placeholder="مثال: 30 يوماً من الاستلام"></div>
+      <div><label>شروط التوريد</label><input name="delivery_terms" placeholder="مثال: توريد لموقع المشروع"></div>
+      <div><label>ملاحظات</label><input name="notes"></div>
+    </div>
+    <p class="muted">لا تجد المورد؟ أضفه أولاً من شاشة <a href="/vendors">الموردين</a>.</p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">البنود والأسعار</h2>
+    <div class="table-wrap"><table id="lines" class="lines-table">
+      <thead><tr><th style="min-width:200px">الصنف</th><th>الوحدة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th><th></th></tr></thead>
+      <tbody>
+        <% lines.forEach(l => { %>
+        <tr class="line-row">
+          <td><input name="item_name" value="<%= l.item_name %>" required></td>
+          <td><input name="unit" value="<%= l.unit || '' %>" style="width:80px"></td>
+          <td><input name="qty" type="number" step="any" min="0" value="<%= l.qty %>" style="width:90px"></td>
+          <td><input name="unit_price" type="number" step="any" min="0" style="width:110px"></td>
+          <td class="line-total">0.00</td>
+          <td><button class="btn sm danger" data-del-line type="button">×</button></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table></div>
+    <div class="actions"><button class="btn outline" data-add-line="#lines" type="button">+ إضافة بند</button></div>
+    <input type="hidden" id="vat-rate" value="<%= vat %>">
+    <div class="totals">
+      الإجمالي: <b><span id="po-subtotal">0.00</span></b> ر.س —
+      الضريبة (<%= vat %>%): <b><span id="po-vat">0.00</span></b> ر.س —
+      الإجمالي شامل الضريبة: <b><span id="po-total">0.00</span> ر.س</b>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn">إصدار أمر الشراء</button>
+    <a class="btn gray" href="/requests/<%= pr.id %>">إلغاء</a>
+  </div>
+</form>
+<%- include('partials/foot') %>

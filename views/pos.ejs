@@ -1,0 +1,22 @@
+<%- include('partials/head', { title: 'أوامر الشراء' }) %>
+<div class="page-head">
+  <h1>أوامر الشراء</h1>
+</div>
+<div class="alert info">تُنشأ أوامر الشراء من طلبات الشراء المعتمدة (من صفحة الطلب نفسه).</div>
+
+<div class="table-wrap"><table>
+  <tr><th>الرقم</th><th>طلب الشراء</th><th>المشروع</th><th>المورد</th><th>الإجمالي شامل الضريبة</th><th>الحالة</th><th></th></tr>
+  <% for (const o of rows) { %>
+  <tr>
+    <td><%= o.number %></td>
+    <td><%= o.pr_number %></td>
+    <td><%= o.project_name %></td>
+    <td><%= o.vendor_name %></td>
+    <td><%= fmtMoney(o.total) %> ر.س</td>
+    <td><span class="badge <%= PO_STATUS[o.status].cls %>"><%= PO_STATUS[o.status].label %></span></td>
+    <td><a class="btn sm outline" href="/orders/<%= o.id %>">عرض</a></td>
+  </tr>
+  <% } %>
+  <% if (!rows.length) { %><tr><td colspan="7" class="muted">لا توجد أوامر شراء بعد.</td></tr><% } %>
+</table></div>
+<%- include('partials/foot') %>

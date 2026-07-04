@@ -1,0 +1,30 @@
+<%- include('partials/head', { title: 'الموردون' }) %>
+<h1>الموردون</h1>
+
+<div class="card">
+  <h2 style="margin-top:0"><%= edit ? 'تعديل مورد: ' + edit.name : 'إضافة مورد جديد' %></h2>
+  <form method="post" action="/vendors" class="inline-form">
+    <% if (edit) { %><input type="hidden" name="id" value="<%= edit.id %>"><% } %>
+    <div style="flex:2"><label>اسم المورد</label><input name="name" value="<%= edit ? edit.name : '' %>" required></div>
+    <div><label>الرقم الضريبي</label><input name="vat_number" value="<%= edit ? (edit.vat_number || '') : '' %>"></div>
+    <div><label>الهاتف</label><input name="phone" value="<%= edit ? (edit.phone || '') : '' %>"></div>
+    <div style="flex:0"><label>&nbsp;</label><label style="display:flex;gap:6px;align-items:center;color:var(--text)"><input type="checkbox" name="active" style="width:auto" <%= !edit || edit.active ? 'checked' : '' %>> فعّال</label></div>
+    <div style="flex:0"><button class="btn"><%= edit ? 'حفظ' : 'إضافة' %></button></div>
+    <% if (edit) { %><div style="flex:0"><a class="btn gray" href="/vendors">إلغاء</a></div><% } %>
+  </form>
+</div>
+
+<div class="table-wrap"><table>
+  <tr><th>الاسم</th><th>الرقم الضريبي</th><th>الهاتف</th><th>الحالة</th><th></th></tr>
+  <% for (const v of vendors) { %>
+  <tr>
+    <td><%= v.name %></td>
+    <td><%= v.vat_number || '—' %></td>
+    <td><%= v.phone || '—' %></td>
+    <td><span class="badge <%= v.active ? 'green' : 'gray' %>"><%= v.active ? 'فعّال' : 'موقوف' %></span></td>
+    <td><a class="btn sm outline" href="/vendors?edit=<%= v.id %>">تعديل</a></td>
+  </tr>
+  <% } %>
+  <% if (!vendors.length) { %><tr><td colspan="5" class="muted">لا يوجد موردون بعد.</td></tr><% } %>
+</table></div>
+<%- include('partials/foot') %>

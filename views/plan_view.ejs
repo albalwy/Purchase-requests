@@ -1,0 +1,45 @@
+<%- include('partials/head', { title: 'خطة ' + plan.month }) %>
+<div class="page-head">
+  <h1>خطة <%= plan.project_name %> — <%= plan.month %></h1>
+  <span class="badge <%= PLAN_STATUS[plan.status].cls %>" style="font-size:14px"><%= PLAN_STATUS[plan.status].label %></span>
+</div>
+
+<div class="card">
+  <div class="meta-list">
+    <div class="item"><b>أعدها</b><%= plan.creator %></div>
+    <div class="item"><b>سقف الخطة</b><%= fmtMoney(total) %> ر.س</div>
+    <div class="item"><b>المستهلك (طلبات ضمن الخطة)</b><%= fmtMoney(consumed) %> ر.س</div>
+    <div class="item"><b>المتبقي</b><%= fmtMoney(total - consumed) %> ر.س</div>
+    <% if (plan.approver) { %><div class="item"><b>اعتمدها</b><%= plan.approver %> — <%= plan.approved_at.slice(0,10) %></div><% } %>
+    <% if (plan.status === 'rejected') { %><div class="item"><b>سبب الرفض</b><%= plan.reject_reason || '—' %></div><% } %>
+    <% if (plan.notes) { %><div class="item"><b>ملاحظات</b><%= plan.notes %></div><% } %>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap"><table>
+    <tr><th>#</th><th>الوصف</th><th>الوحدة</th><th>الكمية</th><th>بند التكلفة</th><th>القيمة التقديرية</th></tr>
+    <% lines.forEach((l, i) => { %>
+    <tr>
+      <td><%= i + 1 %></td>
+      <td><%= l.description %></td>
+      <td><%= l.unit || '—' %></td>
+      <td><%= l.qty %></td>
+      <td><%= l.cc_code %> <%= l.cc_name %></td>
+      <td><%= fmtMoney(l.est_value) %> ر.س</td>
+    </tr>
+    <% }) %>
+  </table></div>
+</div>
+
+<div class="actions">
+  <% if (canApprove) { %>
+    <form method="post" action="/plans/<%= plan.id %>/approve"><button class="btn">اعتماد الخطة</button></form>
+    <form method="post" action="/plans/<%= plan.id %>/reject" onsubmit="return confirm('تأكيد الرفض؟')">
+      <input name="reason" placeholder="سبب الرفض" style="width:220px;display:inline-block">
+      <button class="btn danger">رفض</button>
+    </form>
+  <% } %>
+  <a class="btn gray" href="/plans">عودة للقائمة</a>
+</div>
+<%- include('partials/foot') %>

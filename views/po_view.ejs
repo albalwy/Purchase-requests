@@ -1,0 +1,53 @@
+<%- include('partials/head', { title: 'أمر شراء ' + po.number }) %>
+<div class="page-head no-print">
+  <h1>أمر شراء <%= po.number %></h1>
+  <span class="badge <%= PO_STATUS[po.status].cls %>" style="font-size:14px"><%= PO_STATUS[po.status].label %></span>
+</div>
+
+<div class="card">
+  <div style="text-align:center;margin-bottom:14px">
+    <div style="font-size:18px;font-weight:700;color:var(--brand)"><%= companyName %></div>
+    <div style="font-size:15px;margin-top:4px">أمر شراء رقم: <b><%= po.number %></b> — بتاريخ <%= po.created_at.slice(0,10) %></div>
+  </div>
+  <div class="meta-list">
+    <div class="item"><b>المشروع</b><%= po.project_name %> (<%= po.project_code %>)</div>
+    <div class="item"><b>المورد</b><%= po.vendor_name %></div>
+    <% if (po.vendor_vat) { %><div class="item"><b>الرقم الضريبي للمورد</b><%= po.vendor_vat %></div><% } %>
+    <div class="item"><b>مرجع طلب الشراء</b><%= po.pr_number %></div>
+    <% if (po.payment_terms) { %><div class="item"><b>شروط السداد</b><%= po.payment_terms %></div><% } %>
+    <% if (po.delivery_terms) { %><div class="item"><b>شروط التوريد</b><%= po.delivery_terms %></div><% } %>
+    <% if (po.notes) { %><div class="item"><b>ملاحظات</b><%= po.notes %></div><% } %>
+  </div>
+
+  <div class="table-wrap" style="margin-top:14px"><table>
+    <tr><th>#</th><th>الصنف</th><th>الوحدة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr>
+    <% lines.forEach((l, i) => { %>
+    <tr>
+      <td><%= i + 1 %></td>
+      <td><%= l.item_name %></td>
+      <td><%= l.unit || '—' %></td>
+      <td><%= l.qty %></td>
+      <td><%= fmtMoney(l.unit_price) %></td>
+      <td><%= fmtMoney(l.line_total) %></td>
+    </tr>
+    <% }) %>
+    <tr><td colspan="5" style="text-align:left"><b>الإجمالي</b></td><td><%= fmtMoney(po.subtotal) %> ر.س</td></tr>
+    <tr><td colspan="5" style="text-align:left"><b>ضريبة القيمة المضافة (<%= po.vat_rate %>%)</b></td><td><%= fmtMoney(po.vat_amount) %> ر.س</td></tr>
+    <tr><td colspan="5" style="text-align:left"><b>الإجمالي شامل الضريبة</b></td><td><b><%= fmtMoney(po.total) %> ر.س</b></td></tr>
+  </table></div>
+
+  <div class="sig-row">
+    <div class="sig">مدير المشتريات<br><br><%= po.creator %></div>
+    <div class="sig">المورد<br><br>&nbsp;</div>
+  </div>
+</div>
+
+<div class="actions no-print">
+  <button class="btn outline" onclick="window.print()">طباعة</button>
+  <% if (canManage && po.status === 'sent') { %>
+    <form method="post" action="/orders/<%= po.id %>/status"><input type="hidden" name="status" value="closed"><button class="btn">إغلاق (تم التوريد)</button></form>
+    <form method="post" action="/orders/<%= po.id %>/status" onsubmit="return confirm('إلغاء أمر الشراء وإعادة الطلب لحالة معتمد؟')"><input type="hidden" name="status" value="cancelled"><button class="btn danger">إلغاء الأمر</button></form>
+  <% } %>
+  <a class="btn gray" href="/orders">عودة للقائمة</a>
+</div>
+<%- include('partials/foot') %>

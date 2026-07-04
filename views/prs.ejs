@@ -1,0 +1,37 @@
+<%- include('partials/head', { title: 'طلبات الشراء' }) %>
+<div class="page-head">
+  <h1>طلبات الشراء</h1>
+  <% if (['warehouse','supervisor','projects_manager','admin'].includes(user.role)) { %>
+    <a class="btn" href="/requests/new">+ طلب شراء جديد</a>
+  <% } %>
+</div>
+
+<form method="get" class="inline-form card" style="padding:10px 14px">
+  <div style="max-width:260px">
+    <label>تصفية بالحالة</label>
+    <select name="status" onchange="this.form.submit()">
+      <option value="">كل الحالات</option>
+      <% for (const [k, v] of Object.entries(PR_STATUS)) { %>
+        <option value="<%= k %>" <%= status === k ? 'selected' : '' %>><%= v.label %></option>
+      <% } %>
+    </select>
+  </div>
+</form>
+
+<div class="table-wrap"><table>
+  <tr><th>الرقم</th><th>المشروع</th><th>مقدم الطلب</th><th>التاريخ</th><th>القيمة التقديرية</th><th>ضمن الخطة</th><th>الحالة</th><th></th></tr>
+  <% for (const r of rows) { %>
+  <tr>
+    <td><%= r.number %></td>
+    <td><%= r.project_name %></td>
+    <td><%= r.creator %></td>
+    <td><%= r.created_at.slice(0,10) %></td>
+    <td><%= fmtMoney(r.total) %> ر.س</td>
+    <td><%= r.within_plan ? '✔' : '—' %></td>
+    <td><span class="badge <%= PR_STATUS[r.status].cls %>"><%= PR_STATUS[r.status].label %></span></td>
+    <td><a class="btn sm outline" href="/requests/<%= r.id %>">عرض</a></td>
+  </tr>
+  <% } %>
+  <% if (!rows.length) { %><tr><td colspan="8" class="muted">لا توجد طلبات.</td></tr><% } %>
+</table></div>
+<%- include('partials/foot') %>
